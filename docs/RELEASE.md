@@ -6,8 +6,10 @@
 
 ## 1. 适用范围
 
-- 适用对象：向本仓库发布 Release 的所有人员与自动化脚本（含 `scripts/release.ps1`）。
-- 单一数据源：更新说明内容以 `Changelog.kt` 对应版本条目为准，`release.ps1` 自动提取，**不要在多处各写一份**。
+- 适用对象：向本仓库发布 Release 的所有人员与自动化脚本（含 `scripts/release_beta_api.ps1`）。
+- 单一数据源：更新说明内容以 `Changelog.kt` 对应版本条目为准，`release_beta_api.ps1` 自动提取，**不要在多处各写一份**。
+- 闭源约束：本仓库为发布仓库，本地 git 跟踪全部源码，直推 `git push` 会泄露源码；
+  发版与文档推送一律走 GitHub REST API（`release_beta_api.ps1` / `push_docs_api.ps1`），绝不推送含源码的本地提交。
 
 ## 2. 版本号规范
 
@@ -80,12 +82,12 @@
 1. 在 `build.gradle.kts` 递增 `versionName` 与 `versionCode`。
 2. 在 `Changelog.kt` **列表头部**新增对应版本条目，`code` 与新 `versionCode` 一致，bullets 按第 4 节规范书写。
 3. 本地自测通过（安装、核心功能、更新检查）。
-4. 执行 `scripts/release.ps1`（预发布加 `-Prerelease`）。
+4. 执行 `scripts/release_beta_api.ps1`（预发布默认开启）：在远端已有的无源码提交上打 tag、建 Release 并上传 APK；README/docs 更新用 `scripts/push_docs_api.ps1` 单独推送。
 5. 校验发布结果：匿名访问 `releases/latest` 版本号、标题、说明、APK 资产均正确。
 
 ## 7. 禁止事项
 
 - 禁止跳过 `Changelog.kt` 直接在 GitHub 网页手写发布说明（会造成数据源不一致）。
 - 禁止同版本号重复发布不同内容；如需修正必须递增版本号。
-- 禁止改动已发布 Release 的 tag 指向（除非由 `release.ps1` 统一处理）。
+- 禁止改动已发布 Release 的 tag 指向（除非由 `release_beta_api.ps1` 统一处理）。
 - 禁止向本发布仓库提交源码或任何敏感信息。
